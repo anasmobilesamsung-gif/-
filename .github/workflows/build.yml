@@ -3,8 +3,6 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/stephane-d/sgdk:latest
     steps:
       - uses: actions/checkout@v4
       - name: Ensure src and res layout
@@ -16,7 +14,8 @@ jobs:
             [ -f "res/$f" ] || find . -name "$f" -exec cp {} "res/$f" \;
           done
       - name: Compile Sega Genesis ROM
-        run: make -f /sgdk/makefile.gen
+        run: |
+          docker run --rm --user root --entrypoint sh -v "$PWD":/src -w /src ghcr.io/stephane-d/sgdk:latest -c "make -f /sgdk/makefile.gen && chmod -R a+rX out"
       - name: Upload rom.bin
         uses: actions/upload-artifact@v4
         with:
