@@ -1,0 +1,24 @@
+name: Build Ruqayyah Sega ROM
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/stephane-d/sgdk:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure src and res layout
+        run: |
+          mkdir -p src res
+          [ -f src/main.c ] || find . -name "main.c" -exec cp {} src/main.c \;
+          [ -f res/resources.res ] || find . -name "resources.res" -exec cp {} res/resources.res \;
+          for f in bg_forest.png fg_ground.png ruqayyah.png enemy_slime.png boss_ink.png magic_bolt.png; do
+            [ -f "res/$f" ] || find . -name "$f" -exec cp {} "res/$f" \;
+          done
+      - name: Compile Sega Genesis ROM
+        run: make -f /sgdk/makefile.gen
+      - name: Upload rom.bin
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ruqayyah_Demo4_Worlds_Bosses_Music_ROM
+          path: out/rom.bin
