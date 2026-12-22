@@ -1,0 +1,16 @@
+name: Build Ruqayyah Sega ROM
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/stephane-d/sgdk:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Sega Genesis ROM
+        run: make -f /sgdk/makefile.gen
+      - name: Upload rom.bin
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ruqayyah_Demo4_Worlds_Bosses_Music_ROM
+          path: out/rom.bin
