@@ -5,20 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Ensure src and res layout
+      - name: Unpack Stage 1 Pro Edition
         run: |
-          mkdir -p src res
-          [ -f main.c ] && mv -f main.c src/main.c
-          sed -i 's/fix16ToInt(/F16_toInt(/g; s/PSG_init()/PSG_reset()/g' src/main.c
-          [ -f resources.res ] && mv -f resources.res res/resources.res
-          for f in bg_forest.png fg_ground.png ruqayyah.png enemy_slime.png boss_ink.png magic_bolt.png; do
-            [ -f "res/$f" ] || find . -name "$f" -exec cp {} "res/$f" \;
-          done
+          rm -rf src res out main.c resources.res
+          base64 -d stage1_pro_bundle.txt > stage1_pro.zip
+          unzip -o stage1_pro.zip -d .
+          rm -f stage1_pro.zip
       - name: Compile Sega Genesis ROM
         run: |
           docker run --rm --user root --entrypoint sh -v "$PWD":/src -w /src ghcr.io/stephane-d/sgdk:latest -c "make -f /sgdk/makefile.gen && chmod -R a+rX out"
       - name: Upload rom.bin
         uses: actions/upload-artifact@v4
         with:
-          name: Ruqayyah_Demo4_Worlds_Bosses_Music_ROM
+          name: Ruqayyah_Stage1_Pro_ROM
           path: out/rom.bin
